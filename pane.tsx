@@ -3,6 +3,7 @@ import {
   Button,
   ChartTableHeader,
   DataTableView,
+  ExternalLinkText,
   PaneStatusBody,
   QueryBar,
   openUrl,
@@ -32,6 +33,7 @@ import { isPlainArrowUp, isPlainKey, stopSearchFocusNavigation } from "gloomberb
 import { formatMetricAxis } from "./axis";
 import { getCachedHistory, getCachedOverview, loadHistory, loadOverview } from "./cache";
 import { describeError } from "./client";
+import { FOOTER_INFO_CHROME, placeCredit, type CreditPlacement } from "./credit";
 import {
   DEFAULT_METRIC,
   DEFAULT_RANGE,
@@ -61,14 +63,16 @@ import {
 /** How long the selection rests on a chain before its full history is requested. */
 const HISTORY_SETTLE_MS = 450;
 
-/** What the footer spends on its frame and the open hint, so the info that fits can be chosen up front. */
-const FOOTER_INFO_CHROME = 10;
+/** The footer sets its segments apart with ` · `. */
+const FOOTER_SEPARATOR_WIDTH = 3;
+/** The warning mark with its key, and the gap after it. */
+const FOOTER_NOTICE_WIDTH = 5;
 const CHANGE_NOTE = "30D change computed by Gloom";
 const CHANGE_NOTE_SHORT = "30D computed by Gloom";
 
 function infoWidth(segments: ReadonlyArray<{ parts: ReadonlyArray<{ text: string }> }>): number {
   return segments.reduce((total, segment, index) => (
-    total + (index > 0 ? 1 : 0) + segment.parts.reduce((sum, part, partIndex) => sum + (partIndex > 0 ? 1 : 0) + part.text.length, 0)
+    total + (index > 0 ? FOOTER_SEPARATOR_WIDTH : 0) + segment.parts.reduce((sum, part, partIndex) => sum + (partIndex > 0 ? 1 : 0) + part.text.length, 0)
   ), 0);
 }
 
@@ -108,6 +112,16 @@ function renderCell(
     color: selectedText ?? (stat.value === null ? colors.textDim : stat.stale ? colors.textMuted : emphasised ? colors.textBright : colors.text),
     attributes: emphasised && stat.value !== null ? TextAttributes.BOLD : undefined,
   };
+}
+
+/** The credit above the footer, in a pane whose footer is too narrow for it. */
+function CreditLines({ lines, inset }: Pick<CreditPlacement, "lines" | "inset">) {
+  if (lines.length === 0) return null;
+  return (
+    <Box height={lines.length} flexShrink={0} paddingX={inset}>
+      <ExternalLinkText url={GROWTHEPIE_URL} label={lines.join("\n")} color={colors.textDim} />
+    </Box>
+  );
 }
 
 export function GrowthepiePane({ focused, width, height }: PaneProps) {
@@ -262,31 +276,37 @@ export function GrowthepiePane({ focused, width, height }: PaneProps) {
     };
   }, [chartSeries, def.title, historyLoading, metric, selectedRow]);
 
-  // ---- Footer: the source line, what Gloom computed, and changing status.
+  // ---- Footer: the credit where it fits, what Gloom computed, and changing status.
+  const credit = useMemo(() => placeCredit(width, height), [width, height]);
+  const historyWarned = !!historyKey && !!historyState?.error;
   const updatedAgo = useUpdatedAgo(overview?.fetchedAt ?? null);
   const footerInfo = useMemo(() => {
     const source = {
       id: "source",
+      // A picture of the pane keeps it.
+      capture: true,
       onPress: () => openUrl(GROWTHEPIE_URL),
       parts: [{ text: "Source:", tone: "label" as const }, { text: GROWTHEPIE_SOURCE_LABEL, tone: "value" as const }],
     };
     const note = (text: string) => ({ id: "computed", parts: [{ text, tone: "muted" as const }] });
     const updated = updatedAgo ? { id: "updated", parts: [{ text: `updated ${updatedAgo}`, tone: "muted" as const }] } : null;
     const withUpdated = updated ? [updated] : [];
-    // The credit never gives way: a narrow pane loses the other segments first, in this order.
+    // The credit never gives way: a narrow pane loses the other segments first, in this order,
+    // and a pane too narrow for the credit alone shows it above the footer.
+    const lead = credit.inFooter ? [source] : [];
     const candidates = !data
-      ? [[source]]
+      ? [lead]
       : refreshError
-        ? [[source, ...withUpdated], [source]]
+        ? [[...lead, ...withUpdated], lead]
         : [
-          [source, note(CHANGE_NOTE), ...withUpdated],
-          [source, note(CHANGE_NOTE)],
-          [source, note(CHANGE_NOTE_SHORT)],
-          [source],
+          [...lead, note(CHANGE_NOTE), ...withUpdated],
+          [...lead, note(CHANGE_NOTE)],
+          [...lead, note(CHANGE_NOTE_SHORT)],
+          lead,
         ];
-    const budget = width - FOOTER_INFO_CHROME;
+    const budget = width - FOOTER_INFO_CHROME - (historyWarned ? FOOTER_NOTICE_WIDTH : 0);
     return candidates.find((option) => infoWidth(option) <= budget) ?? candidates[candidates.length - 1]!;
-  }, [data, refreshError, updatedAgo, width]);
+  }, [credit.inFooter, data, historyWarned, refreshError, updatedAgo, width]);
 
   usePaneStatusLinkFooter({
     registrationId: "growthepie",
@@ -302,8 +322,8 @@ export function GrowthepiePane({ focused, width, height }: PaneProps) {
   usePaneNoticeFooter({
     registrationId: "growthepie:history",
     focused,
-    notices: historyKey && historyState?.error
-      ? [`Longer history is unavailable: ${historyState.error}${historyData ? " Showing the last copy." : " Showing the last 90 days."}`]
+    notices: historyWarned
+      ? [`Longer history is unavailable: ${historyState?.error}${historyData ? " Showing the last copy." : " Showing the last 90 days."}`]
       : [],
   });
 
@@ -352,7 +372,10 @@ export function GrowthepiePane({ focused, width, height }: PaneProps) {
     [metric],
   );
 
-  const tableHeight = Math.max(1, height - tabs.rows);
+  // A pane too short for everything keeps the credit whole: the table gives way first, then the tabs.
+  const bodyHeight = height - credit.lines.length;
+  const tabStrip = bodyHeight >= tabs.rows ? tabs.strip : null;
+  const tableHeight = bodyHeight - tabs.rows;
   const asOf = data?.fundamentals.asOf ?? null;
 
   const queryBar = (
@@ -378,7 +401,7 @@ export function GrowthepiePane({ focused, width, height }: PaneProps) {
   if (!data) {
     return (
       <Box flexDirection="column" width={width} height={height}>
-        {tabs.strip}
+        {tabStrip}
         {/* The reason is in the footer, so the body only says what is missing. */}
         <PaneStatusBody
           loading={resource.loading}
@@ -387,14 +410,15 @@ export function GrowthepiePane({ focused, width, height }: PaneProps) {
           align="center"
           actions={<Button label="Try again" onPress={refresh} />}
         />
+        <CreditLines {...credit} />
       </Box>
     );
   }
 
   return (
     <Box flexDirection="column" width={width} height={height}>
-      {tabs.strip}
-      <DataTableView<ChainRow, GtpColumn>
+      {tabStrip}
+      {tableHeight >= 1 && <DataTableView<ChainRow, GtpColumn>
         focused={focused && !search.active}
         rootWidth={width}
         rootHeight={tableHeight}
@@ -424,7 +448,8 @@ export function GrowthepiePane({ focused, width, height }: PaneProps) {
         renderCell={renderTableCell}
         emptyStateTitle={query.trim() ? "No matching chains." : "growthepie has no chains to show."}
         emptyStateHint={query.trim() ? "Clear search." : undefined}
-      />
+      />}
+      <CreditLines {...credit} />
     </Box>
   );
 }

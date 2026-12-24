@@ -24,6 +24,7 @@ import {
 import { defaultSort, resolveChainId, sortRows } from "./model";
 import { buildRows, seriesToPoints, sliceSeries, msToDate } from "./normalize";
 import {
+  GROWTHEPIE_CREDIT,
   GROWTHEPIE_SOURCE_LABEL,
   GROWTHEPIE_TERMS_URL,
   GROWTHEPIE_URL,
@@ -118,6 +119,8 @@ export function createGrowthepieHeadless(
         "Not every chain has every metric.",
       ],
     },
+    // The report's closing line reads `Source: ` and this, which makes it the credit.
+    freshness: { source: GROWTHEPIE_SOURCE_LABEL },
     argument: {
       kind: "free-text",
       optional: true,
@@ -188,7 +191,8 @@ export function createGrowthepieHeadless(
       sections.push({
         title: "Source",
         entries: [
-          { key: "source", label: "Source", value: GROWTHEPIE_SOURCE_LABEL, formatted: `${GROWTHEPIE_SOURCE_LABEL} (${GROWTHEPIE_URL})` },
+          // The text report ends with the whole credit, so this row only names the source there.
+          { key: "source", label: "Source", value: GROWTHEPIE_CREDIT, formatted: "growthepie" },
           { key: "asOf", label: "Data as of", value: overview.data.fundamentals.asOf, formatted: formatShortDate(overview.data.fundamentals.asOf) },
           { key: "computed", label: "Computed by Gloom", value: CHANGE_NOTE, formatted: CHANGE_NOTE },
         ],
@@ -205,7 +209,7 @@ export function createGrowthepieHeadless(
           asOf: overview.data.fundamentals.asOf,
           fetchedAt: overview.fetchedAt,
           stale: overview.stale,
-          source: GROWTHEPIE_SOURCE_LABEL,
+          source: GROWTHEPIE_CREDIT,
           sourceUrl: GROWTHEPIE_URL,
           terms: GROWTHEPIE_TERMS_URL,
           computed: CHANGE_NOTE,

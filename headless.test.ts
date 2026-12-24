@@ -61,11 +61,25 @@ describe("growthepie headless model", () => {
     const result = await createGrowthepieHeadless(dependencies()).load(args(null), context());
     const source = section(result.sections, "Source");
     expect(source.entries!.map((entry) => entry.formatted)).toEqual([
-      "growthepie, CC BY 4.0 (https://www.growthepie.com)",
+      "growthepie",
       "Oct 7",
       "30D change computed by Gloom from growthepie's daily values",
     ]);
-    expect(result.metadata).toMatchObject({ source: "growthepie, CC BY 4.0", asOf: "2026-10-07", metric: "txcount", stale: false });
+    expect(result.metadata).toMatchObject({ asOf: "2026-10-07", metric: "txcount", stale: false });
+  });
+
+  test("credits growthepie in its own words, with its address once", async () => {
+    const credit = "Source: growthepie, https://www.growthepie.com";
+    const headless = createGrowthepieHeadless(dependencies());
+    const result = await headless.load(args(null), context());
+    const entries = section(result.sections, "Source").entries!;
+    // Gloom ends the text report with `Source: ` and the declared source.
+    const text = [...entries.map((entry) => `${entry.label} ${entry.formatted}`), `Source: ${headless.freshness!.source}`].join("\n");
+    expect(text.endsWith(credit)).toBe(true);
+    expect(text.split("https://www.growthepie.com")).toHaveLength(2);
+    expect(text.split("Source:")).toHaveLength(2);
+    expect(entries[0]!.value).toBe(credit);
+    expect(result.metadata).toMatchObject({ source: credit, sourceUrl: "https://www.growthepie.com", terms: "https://www.growthepie.com/data-terms" });
   });
 
   test("a named chain adds its daily history over the chosen range", async () => {

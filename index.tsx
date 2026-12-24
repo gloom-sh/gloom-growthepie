@@ -36,6 +36,8 @@ export const growthepiePlugin: GloomPlugin = {
       defaultFloatingSize: { width: 104, height: 32 },
       tableExport: true,
       headless: growthepieHeadless,
+      // A picture of the pane carries the pane's own credit, so its status line names no source beside it.
+      reportFreshness: { source: null },
     },
   ],
 
