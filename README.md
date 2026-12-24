@@ -12,7 +12,7 @@ Requires Gloom 0.15.3 or newer.
 gloomberb install gloom-sh/gloom-growthepie
 ```
 
-Open `GTP` in the command bar, or `GTP base` to open it on one chain. It works in the terminal and the desktop app. It also declares the web target and its one API host, `api.growthepie.com`, so the hosted web app can bundle it and proxy the requests.
+Open `GTP` in the command bar, or `GTP base` to open it on one chain. It works in the terminal and the desktop app. It also declares the web target and its one API host, `api.growthepie.com`, so the hosted web app can bundle it. There the browser calls that host directly.
 
 ## Usage
 
@@ -40,7 +40,7 @@ All values are daily and in USD where they are money, up to the newest UTC day g
 
 ## Data
 
-Data is from [growthepie](https://www.growthepie.com) (orbal GmbH), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) under growthepie's [Data and API terms](https://www.growthepie.com/data-terms).
+Data is from [growthepie](https://www.growthepie.com) (orbal GmbH), licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) under growthepie's [Data and API terms](https://www.growthepie.com/data-terms). Commercial use needs growthepie's prior written permission.
 
 Source: growthepie, https://www.growthepie.com
 

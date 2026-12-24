@@ -17,9 +17,11 @@ describe("titles", () => {
     expect(plugin.id).toBe(manifest.id);
   });
 
-  test("the credit stays in the plugin description and the manifest", () => {
-    expect(plugin.description).toContain("growthepie");
-    expect(plugin.description).toContain("CC BY 4.0");
-    expect(manifest.description).toContain("CC BY 4.0 from growthepie");
+  test("the source and its licence stay in the plugin description, the manifest and the report", () => {
+    const { headless } = plugin.panes![0]!;
+    expect(plugin.description).toContain("growthepie (CC BY-NC 4.0)");
+    expect(manifest.description).toContain("CC BY-NC 4.0 from growthepie");
+    expect(headless!.description).toContain("growthepie (CC BY-NC 4.0)");
+    expect(headless!.discovery!.dataRequirements).toEqual(["growthepie public API (api.growthepie.com), CC BY-NC 4.0"]);
   });
 });
