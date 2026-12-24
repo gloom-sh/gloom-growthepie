@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # The host revision this plugin builds against. Bump after a host release.
-      GLOOMBERB_REVISION: 7276ab152a92555b5510b9fee14addab337e2eee
+      GLOOMBERB_REVISION: cd98863e51be094007188c538258941a8a6bb6fc
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
