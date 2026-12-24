@@ -12,7 +12,7 @@ Requires Gloom 0.15.3 or newer.
 gloomberb install gloom-sh/gloom-growthepie
 ```
 
-Open `GTP` in the command bar, or `GTP base` to open it on one chain. It works in the terminal and the desktop app. It also declares the web target and its one API host, `api.growthepie.com`, so the hosted web app can bundle it and proxy the requests.
+Open `GTP` in the command bar, or `GTP base` to open it on one chain. It works in the terminal and the desktop app. It also declares the web target and its one API host, `api.growthepie.com`, so the hosted web app can bundle it. There the browser calls that host directly.
 
 ## Usage
 
@@ -23,7 +23,7 @@ On the command line:
 ```sh
 gloomberb fn GTP                                  # every chain, ranked by transactions
 gloomberb fn GTP base --metric fees --range 1y    # plus Base's daily fees for a year
-gloomberb shot GTP base --metric fees --watermark "Source: growthepie, CC BY 4.0"
+gloomberb shot GTP base --metric fees             # a picture, with "Source: growthepie, https://www.growthepie.com" in its footer
 ```
 
 | Metric | Tab | growthepie series |
@@ -40,11 +40,11 @@ All values are daily and in USD where they are money, up to the newest UTC day g
 
 ## Data
 
-Data is from [growthepie](https://www.growthepie.com) (orbal GmbH), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) under growthepie's [Data and API terms](https://docs.growthepie.com/methodology-caveats/methodology-and-caveats/usage-rules-and-data-tiers).
+Data is from [growthepie](https://www.growthepie.com) (orbal GmbH), licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) under growthepie's [Data and API terms](https://www.growthepie.com/data-terms). Commercial use needs growthepie's prior written permission.
 
 Source: growthepie, https://www.growthepie.com
 
-The pane footer carries the same credit, and `o` opens growthepie.
+The pane carries the same credit in its footer, or on its own lines above the footer where the pane is too narrow for it. A click on it or `o` opens growthepie. The command line report ends with it, and so does the footer of a `shot` picture.
 
 What Gloom changes or computes:
 

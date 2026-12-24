@@ -8,12 +8,12 @@ export const growthepiePlugin: GloomPlugin = {
   id: GROWTHEPIE_PLUGIN_ID,
   name: "growthepie",
   version: "1.0.0",
-  description: "Layer 2 Metrics from growthepie (CC BY 4.0)",
+  description: "Layer 2 Metrics from growthepie (CC BY-NC 4.0)",
   homepage: "https://github.com/gloom-sh/gloom-growthepie",
   toggleable: true,
 
   // Public JSON over HTTPS, so every renderer. The host is declared so the web
-  // app proxies it and the plugin directory lists where the pane reaches.
+  // app can bundle the pane and the plugin directory lists where it reaches.
   targets: ["cli", "tui", "desktop", "web"],
   hosts: ["api.growthepie.com"],
 
@@ -36,6 +36,8 @@ export const growthepiePlugin: GloomPlugin = {
       defaultFloatingSize: { width: 104, height: 32 },
       tableExport: true,
       headless: growthepieHeadless,
+      // A picture of the pane carries the pane's own credit, so its status line names no source beside it.
+      reportFreshness: { source: null },
     },
   ],
 

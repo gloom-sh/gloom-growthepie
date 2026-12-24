@@ -1,15 +1,17 @@
 export const GROWTHEPIE_PLUGIN_ID = "growthepie";
 export const GROWTHEPIE_PANE_ID = "growthepie";
 
-// Links the pane opens in a browser and never fetches, so they stay out of the
+// A site the pane opens in a browser and never fetches, so it stays out of the
 // `hosts` the plugin declares: those are the hosts it reaches over the network.
 const SITE_HOST = "www.growthepie.com";
-const DOCS_HOST = "docs.growthepie.com";
 
-/** Where the pane's `o` key and its source line lead. */
+/** Where the pane's `o` key and its credit lead. */
 export const GROWTHEPIE_URL = `https://${SITE_HOST}`;
-export const GROWTHEPIE_TERMS_URL = `https://${DOCS_HOST}/methodology-caveats/methodology-and-caveats/usage-rules-and-data-tiers`;
-export const GROWTHEPIE_SOURCE_LABEL = "growthepie, CC BY 4.0";
+/** growthepie's Data and API terms. */
+export const GROWTHEPIE_TERMS_URL = `${GROWTHEPIE_URL}/data-terms`;
+export const GROWTHEPIE_SOURCE_LABEL = `growthepie, ${GROWTHEPIE_URL}`;
+/** The attribution those terms ask for, word for word. */
+export const GROWTHEPIE_CREDIT = `Source: ${GROWTHEPIE_SOURCE_LABEL}`;
 
 export type MetricId =
   | "txcount"
